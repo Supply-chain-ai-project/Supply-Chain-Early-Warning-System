@@ -1,0 +1,93 @@
+# CI/CD Pipeline — Supply Chain Early-Warning System
+#
+#  CI  : runs backend tests + frontend build on every push and pull request
+#  CD  : on successful tests against main, triggers deployment
+#
+# Place this file at:  .github/workflows/ci-cd.yml
+
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+
+  # ============ CI: BACKEND TESTS ============
+  backend-tests:
+    name: Backend Tests (Python)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Prepare CI environment (synthetic data + model)
+        run: python ci_setup.py
+
+      - name: Run test suite
+        env:
+          ANTHROPIC_API_KEY: test-key-for-ci
+        run: pytest test_backend.py -v
+
+  # ============ CI: FRONTEND BUILD ============
+  frontend-build:
+    name: Frontend Build (React)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: ./frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: ./frontend
+        run: npm run build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 7
+
+  # ============ CD: DEPLOY ============
+  deploy:
+    name: Deploy
+    needs: [backend-tests, frontend-build]   # only deploy if BOTH pass
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Deployment status
+        run: |
+          echo "All tests passed. Deployment triggered."
+          echo "Backend  : auto-deploys via Render on push to main"
+          echo "Frontend : auto-deploys via Vercel on push to main"
+          echo "Both platforms watch this repository and redeploy automatically."
