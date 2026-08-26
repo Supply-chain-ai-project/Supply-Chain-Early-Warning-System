@@ -291,7 +291,11 @@ function DashboardTab() {
             <BarChart data={sum.region_chart} layout="vertical" margin={{ left: 10 }}>
               <XAxis type="number" domain={[0, 100]} tick={{ fill: "#9aa0a6", fontSize: 11 }} />
               <YAxis type="category" dataKey="name" width={110} tick={{ fill: "#c0c4c8", fontSize: 11 }} />
-              <Tooltip contentStyle={{ background: "#161b22", border: "1px solid #30363d" }} />
+              <Tooltip
+                contentStyle={{ background: "#161b22", border: "1px solid #30363d", borderRadius: 8 }}
+                labelStyle={{ color: "#EAF2FF" }}
+                itemStyle={{ color: "#00E5FF" }}
+              />
               <Bar dataKey="high_pct" radius={[0, 4, 4, 0]}>
                 {sum.region_chart.map((e, i) => (
                   <Cell key={i} fill={e.high_pct >= 60 ? "#e53935" : e.high_pct >= 40 ? "#fb8c00" : "#43a047"} />
@@ -307,7 +311,11 @@ function DashboardTab() {
             <BarChart data={sum.mode_chart}>
               <XAxis dataKey="name" tick={{ fill: "#c0c4c8", fontSize: 11 }} />
               <YAxis domain={[0, 100]} tick={{ fill: "#9aa0a6", fontSize: 11 }} />
-              <Tooltip contentStyle={{ background: "#161b22", border: "1px solid #30363d" }} />
+              <Tooltip
+                contentStyle={{ background: "#161b22", border: "1px solid #30363d", borderRadius: 8 }}
+                labelStyle={{ color: "#EAF2FF" }}
+                itemStyle={{ color: "#00E5FF" }}
+              />
               <Bar dataKey="high_pct" radius={[4, 4, 0, 0]}>
                 {sum.mode_chart.map((e, i) => (
                   <Cell key={i} fill={e.high_pct >= 60 ? "#e53935" : e.high_pct >= 40 ? "#fb8c00" : "#43a047"} />
@@ -391,7 +399,11 @@ function PerformanceTab() {
           <BarChart data={perf.tier_calibration}>
             <XAxis dataKey="tier" tick={{ fill: "#c0c4c8" }} />
             <YAxis domain={[0, 100]} tick={{ fill: "#9aa0a6" }} />
-            <Tooltip contentStyle={{ background: "#161b22", border: "1px solid #30363d" }} />
+            <Tooltip
+                contentStyle={{ background: "#161b22", border: "1px solid #30363d", borderRadius: 8 }}
+                labelStyle={{ color: "#EAF2FF" }}
+                itemStyle={{ color: "#00E5FF" }}
+              />
             <Bar dataKey="actual_late_rate" radius={[4, 4, 0, 0]}>
               {perf.tier_calibration.map((e, i) => (
                 <Cell key={i} fill={e.tier === "HIGH" ? "#e53935" : e.tier === "MEDIUM" ? "#fb8c00" : "#43a047"} />
